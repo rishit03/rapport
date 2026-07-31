@@ -1,0 +1,21 @@
+# One-click deploy to Render — https://render.com  (New → Blueprint → this repo)
+services:
+  - type: web
+    name: rapport
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn serve:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: HYDRA_DB_API_KEY
+        sync: false          # paste in the Render dashboard (secret)
+      - key: RAPPORT_DB
+        value: default-tenant
+      - key: RAPPORT_SUB
+        value: alex
+      - key: RAPPORT_MODEL
+        value: rule          # set to 'anthropic' + add ANTHROPIC_API_KEY for Claude drafts
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-4-5

@@ -1,0 +1,6 @@
+.env
+.rapport_db
+.rocketride/
+__pycache__/
+*.pyc
+.venv/

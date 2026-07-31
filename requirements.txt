@@ -1,0 +1,12 @@
+# core
+hydradb-sdk>=2.0.0
+python-dotenv>=1.0.0
+# web app
+fastapi>=0.110
+uvicorn>=0.27
+# rocketride deploy
+rocketride
+# Claude-powered drafts (RAPPORT_MODEL=anthropic)
+anthropic>=0.39
+# optional: pipeshift / OpenAI-compatible client
+openai>=1.0

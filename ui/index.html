@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Rapport</title>
+<style>
+  :root{
+    --bg:#faf7f2; --bg2:#f3ede3; --card:#ffffff; --ink:#211f1c; --muted:#7a746b;
+    --line:#e7e1d6; --accent:#c15f3c; --accent2:#d97a4f; --accent-soft:#f6e7df;
+    --green:#3f7d54; --amber:#b8791f; --red:#b23b30;
+    --ring:0 0 0 4px rgba(193,95,60,.16);
+    --sh1:0 1px 2px rgba(30,25,20,.05); --sh2:0 6px 20px rgba(30,25,20,.07);
+    --sh3:0 18px 50px rgba(30,25,20,.12);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#fdf6ee 0%,var(--bg) 55%);
+    color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 24px 70px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes popIn{0%{opacity:0;transform:scale(.9)}60%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+  @keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(178,59,48,.35)}70%{box-shadow:0 0 0 10px rgba(178,59,48,0)}100%{box-shadow:0 0 0 0 rgba(178,59,48,0)}}
+  @keyframes caret{50%{opacity:0}}
+  @keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .anim{animation:fadeUp .5s var(--ease) both}
+
+  header{display:flex;align-items:center;gap:13px;margin-bottom:3px;animation:fadeIn .6s ease both}
+  .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));background-size:200% 200%;
+    animation:gradientShift 6s ease infinite;box-shadow:0 4px 14px rgba(193,95,60,.35)}
+  header h1{font-size:25px;margin:0;letter-spacing:-.025em;font-weight:700}
+  header .tag{color:var(--muted);font-size:13.5px}
+  header .grow{flex:1}
+  .help{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);
+    background:var(--card);border:1px solid var(--line);border-radius:22px;padding:7px 15px;cursor:pointer;
+    transition:all .2s var(--ease);box-shadow:var(--sh1)}
+  .help:hover{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;
+    transform:translateY(-1px);box-shadow:0 6px 18px rgba(193,95,60,.3)}
+  .help:active{transform:translateY(0) scale(.97)}
+  .sub{color:var(--muted);font-size:13px;margin:7px 2px 16px;animation:fadeIn .8s ease both}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 2px 20px;padding:10px 14px;
+    background:rgba(255,255,255,.7);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;
+    animation:fadeUp .6s .05s var(--ease) both}
+  .legend b{color:var(--ink)}
+  .dotm{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:2px}
+
+  .layout{display:grid;grid-template-columns:232px 1fr;gap:24px;align-items:start}
+  .people{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--sh2);
+    animation:fadeUp .6s .1s var(--ease) both;position:sticky;top:20px}
+  .people h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:10px 10px 6px}
+  .person{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;cursor:pointer;
+    transition:background .18s var(--ease),transform .12s var(--ease)}
+  .person:hover{background:var(--bg2);transform:translateX(2px)}
+  .person.active{background:var(--accent-soft)}
+  .person.active .avatar{transform:scale(1.06)}
+  .avatar{width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:grid;place-items:center;font-weight:600;
+    font-size:12.5px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));transition:transform .2s var(--ease)}
+  .person .nm{font-weight:550;font-size:14px}
+
+  .stage{min-height:440px}
+  .empty{display:grid;place-items:center;height:400px;color:var(--muted);text-align:center}
+
+  /* skeleton */
+  .sk{border-radius:12px;background:linear-gradient(90deg,#f0ebe2 25%,#f7f2ea 37%,#f0ebe2 63%);
+    background-size:800px 100%;animation:shimmer 1.3s infinite linear}
+  .sk-row{height:58px;margin-bottom:9px}
+
+  /* triage home */
+  .triage-h{font-size:13.5px;color:var(--muted);margin:0 2px 14px;animation:fadeIn .5s ease both}
+  .triage-h b{color:var(--ink);font-size:15px}
+  .tcard{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;margin-bottom:10px;cursor:pointer;box-shadow:var(--sh1);position:relative;overflow:hidden;
+    transition:transform .18s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease);
+    animation:fadeUp .5s var(--ease) both}
+  .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .2s}
+  .tcard:hover{transform:translateY(-2px);box-shadow:var(--sh3);border-color:transparent}
+  .tcard:hover::before{background:linear-gradient(var(--accent),var(--accent2))}
+  .tcard .meta{flex:1;min-width:0}
+  .tcard .nm{font-weight:650;font-size:15px;display:flex;align-items:center;gap:8px}
+  .tcard .rsn{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tcard .pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;letter-spacing:.02em}
+  .pill.hot{background:#fbeae7;color:var(--red);animation:pulseRing 2.4s infinite}
+  .pill.warm{background:#fbeede;color:var(--amber)}
+  .pill.cool{background:#eef1f4;color:var(--muted)}
+  .tag2{font-size:11px;font-weight:600;color:var(--green)}
+
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;cursor:pointer;margin-bottom:12px;
+    transition:color .18s,transform .18s var(--ease)}
+  .back:hover{color:var(--accent);transform:translateX(-3px)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh2);overflow:hidden}
+  .card.enter{animation:fadeUp .45s var(--ease) both}
+  .card .top{padding:22px 24px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(246,231,223,.35),transparent)}
+  .name-row{display:flex;align-items:center;gap:13px}
+  .name-row .avatar{width:44px;height:44px;flex-basis:44px;font-size:17px;box-shadow:0 6px 16px rgba(193,95,60,.28);animation:popIn .5s var(--ease) both}
+  .name-row h3{margin:0;font-size:20px;letter-spacing:-.02em;font-weight:700}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;margin-top:3px;animation:popIn .5s .15s var(--ease) both}
+  .badge.ok{background:#e7f1ea;color:var(--green)}
+  .badge.warn{background:#fbeede;color:var(--amber)}
+  .badge .spark{animation:pulseRing 2.4s infinite;border-radius:50%}
+  .headline{color:var(--muted);font-size:13.5px;margin-top:13px;line-height:1.55;animation:fadeIn .6s .2s ease both}
+  .scopes{display:flex;gap:6px;margin-top:16px;align-items:center;flex-wrap:wrap}
+  .scopes .hint{font-size:11.5px;color:var(--muted);margin-right:2px}
+  .scope{font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:9px;cursor:pointer;border:1px solid var(--line);
+    background:var(--bg);color:var(--muted);transition:all .18s var(--ease)}
+  .scope:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .scope.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:var(--sh1)}
+  .scope:active{transform:scale(.96)}
+
+  .killbar{margin:0;padding:0 24px;max-height:0;overflow:hidden;transition:max-height .35s var(--ease),padding .35s var(--ease)}
+  .killbar.show{max-height:110px;padding:14px 24px}
+  .killbar .inner{background:linear-gradient(180deg,#fdeeeb,#fbeae7);border:1px solid #f0ccc5;color:var(--red);
+    border-radius:11px;padding:11px 13px;font-size:13px;font-weight:500;animation:shake .5s var(--ease)}
+
+  .body{padding:6px 24px 20px}
+  .sec{padding:17px 0;border-bottom:1px solid var(--line);animation:fadeUp .45s var(--ease) both}
+  .sec:last-child{border-bottom:0}
+  .sec h4{margin:0 0 11px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .sec h4 .cnt{background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:20px;padding:1px 8px;font-size:10.5px;letter-spacing:0}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+  .dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;margin-top:8px;background:linear-gradient(var(--accent),var(--accent2))}
+  .row .txt{flex:1}
+  .chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:7px;margin-left:8px;vertical-align:middle}
+  .chip.dl{background:#fbeae7;color:var(--red)}
+  .chip.src{background:var(--bg2);color:var(--muted);border:1px solid var(--line);font-weight:500}
+  .quiet{color:var(--muted)}
+
+  .draft{margin:18px 24px 24px;background:linear-gradient(180deg,#fdf6f0,#fbf1e9);border:1px solid var(--accent-soft);
+    border-radius:14px;padding:18px;animation:fadeUp .5s .1s var(--ease) both;position:relative;overflow:hidden}
+  .draft::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);
+    transform:translateX(-100%);animation:sweep 1.2s .2s var(--ease)}
+  @keyframes sweep{to{transform:translateX(100%)}}
+  .draft .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+  .draft .msg{font-size:14.5px;line-height:1.65;color:var(--ink);white-space:pre-wrap}
+  .draft .msg .cursor{display:inline-block;width:2px;height:1.05em;background:var(--accent);vertical-align:text-bottom;margin-left:1px;animation:caret 1s step-end infinite}
+  .draft .msg strong{font-weight:650}
+  .draft .actions{margin-top:14px;display:flex;gap:9px}
+  .btn{font-size:13px;font-weight:600;padding:9px 17px;border-radius:9px;border:0;cursor:pointer;transition:all .18s var(--ease)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 14px rgba(193,95,60,.3)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(193,95,60,.38)}
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .foot{margin-top:15px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  /* tour */
+  #tourCatch{position:fixed;inset:0;z-index:40;display:none}
+  #tourSpot{position:fixed;z-index:41;border-radius:14px;pointer-events:none;display:none;
+    box-shadow:0 0 0 9999px rgba(24,20,16,.62),0 0 0 3px rgba(255,255,255,.9);transition:all .3s var(--ease)}
+  #tourTip{position:fixed;z-index:42;max-width:330px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--sh3);padding:17px 19px;display:none;animation:popIn .3s var(--ease)}
+  #tourTip h4{margin:0 0 6px;font-size:15.5px;letter-spacing:-.01em}
+  #tourTip p{margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.55}
+  #tourTip .nav{display:flex;align-items:center;gap:8px}
+  #tourTip .steps{flex:1;font-size:12px;color:var(--muted)}
+  #tourTip .dots{display:flex;gap:4px}
+  #tourTip .d{width:6px;height:6px;border-radius:50%;background:var(--line);transition:all .2s}
+  #tourTip .d.on{background:var(--accent);width:16px;border-radius:3px}
+  #tourTip .lnk{font-size:12.5px;color:var(--muted);cursor:pointer;background:0;border:0}
+  #tourTip .lnk:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2 class="sr-only">Rapport — a relationship-memory agent that briefs you before every conversation.</h2>
+  <header>
+    <span class="logo">R</span>
+    <h1>Rapport</h1>
+    <span class="tag">never walk into a conversation cold</span>
+    <span class="grow"></span>
+    <button class="help" onclick="startTour(true)" title="Replay the walkthrough">✨ Take the tour</button>
+  </header>
+  <div class="sub">One memory of every person, resolved across Gmail and Slack.</div>
+  <div class="legend">
+    <span><span class="dotm" style="background:var(--green)"></span><b>✦</b> resolved across two sources</span>
+    <span><b>⏰</b> a promise with a deadline</span>
+    <span><span class="dotm" style="background:var(--red)"></span><b>overdue</b> · <span class="dotm" style="background:var(--amber)"></span>stale · waiting</span>
+  </div>
+
+  <div class="layout">
+    <nav class="people" id="people"><h2>Your people</h2><div class="spin sk sk-row"></div></nav>
+    <main class="stage" id="stage"></main>
+  </div>
+</div>
+
+<div id="tourCatch"></div>
+<div id="tourSpot"></div>
+<div id="tourTip">
+  <h4 id="tourTitle"></h4>
+  <p id="tourText"></p>
+  <div class="nav">
+    <span class="dots" id="tourDots"></span>
+    <span style="flex:1"></span>
+    <button class="lnk" id="tourSkip" onclick="endTour()">Skip</button>
+    <button class="btn ghost" id="tourBack" onclick="tourGo(-1)">Back</button>
+    <button class="btn primary" id="tourNext" onclick="tourGo(1)">Next</button>
+  </div>
+</div>
+
+<script>
+const $ = (s,el=document)=>el.querySelector(s);
+let current=null, scope="all";
+const initials = n => n.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const firstName = n => n.split(/\s+/)[0];
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// tiny markdown for drafts: **bold**, • bullets, newlines preserved by pre-wrap
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+
+function skeleton(n=4){
+  return Array.from({length:n}).map(()=>`<div class="sk sk-row"></div>`).join("");
+}
+function countUp(el, to, dur=650){
+  const t0=performance.now();
+  (function step(t){
+    const p=Math.min(1,(t-t0)/dur), v=Math.round(p*to);
+    el.textContent=v;
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+async function loadPeople(){
+  const el = $("#people");
+  try{
+    const {people} = await (await fetch("/api/people")).json();
+    el.innerHTML = `<h2>Your people</h2>`
+      + `<div class="person" data-p=""><span class="avatar" style="background:linear-gradient(135deg,#9a938a,#b3aca1)">◎</span><span class="nm">Who needs you</span></div>`
+      + people.map(p=>`<div class="person" data-p="${p}"><span class="avatar">${initials(p)}</span><span class="nm">${p}</span></div>`).join("");
+    el.querySelectorAll(".person").forEach((d,i)=>{ d.style.animation=`fadeUp .4s ${i*40}ms var(--ease) both`;
+      d.onclick=()=> d.dataset.p ? select(d.dataset.p) : home(); });
+    await home();
+    if(!localStorage.getItem("rapport_tour_done")) setTimeout(()=>startTour(false), 550);
+  }catch(e){ el.innerHTML = `<div class="spin">Backend not reachable.<br>Run <code>python serve.py</code></div>`; }
+}
+
+async function home(){
+  current=null;
+  document.querySelectorAll(".person").forEach(d=>d.classList.toggle("active", d.dataset.p===""));
+  const stage=$("#stage");
+  stage.innerHTML=`<p class="triage-h">reading everyone…</p>`+skeleton(4);
+  let rows;
+  try{ rows = (await (await fetch("/api/overview")).json()).rows || []; }
+  catch(e){ stage.innerHTML=`<div class="empty">Couldn't load overview.</div>`; return; }
+  const heat = s => s>=10?"hot":s>=6?"warm":"cool";
+  const label = r => r.deadline ? "overdue" : (r.days_waiting>=14?"stale":(r.waiting?"waiting":"open"));
+  stage.innerHTML = `<p class="triage-h"><b id="cnt">0</b> ${rows.length===1?"person needs":"people need"} you right now — most urgent first. <span class="quiet">Click anyone.</span></p>`
+    + rows.map((r,i)=>`
+      <div class="tcard" data-p="${r.person}" style="animation-delay:${i*70}ms">
+        <span class="avatar">${initials(r.person)}</span>
+        <div class="meta">
+          <div class="nm">${r.person} ${r.cross_source?`<span class="tag2">✦ 2 sources</span>`:""}</div>
+          <div class="rsn">${r.reason}${r.days_waiting?` — ${r.days_waiting} days`:""}</div>
+        </div>
+        <span class="pill ${heat(r.score)}">${label(r)}</span>
+      </div>`).join("");
+  const cnt=$("#cnt"); if(cnt) countUp(cnt, rows.length);
+  stage.querySelectorAll(".tcard").forEach(d=>d.onclick=()=>select(d.dataset.p));
+}
+
+function select(person){
+  current=person; scope="all";
+  document.querySelectorAll(".person").forEach(d=>d.classList.toggle("active",d.dataset.p===person));
+  render();
+}
+
+async function render(){
+  const stage=$("#stage");
+  stage.innerHTML=`<div class="card enter"><div class="top">${skeleton(2)}</div><div class="body">${skeleton(3)}</div></div>`;
+  const q = scope==="all" ? "" : `&sources=${scope}`;
+  let b;
+  try{ b = await (await fetch(`/api/brief?person=${encodeURIComponent(current)}${q}`)).json(); }
+  catch(e){ stage.innerHTML=`<div class="empty">Error loading briefing.</div>`; return; }
+  if(b.error){ stage.innerHTML=`<div class="empty">${esc(b.error)}</div>`; return; }
+  stage.innerHTML = cardHTML(b);
+  // staggered section reveal
+  stage.querySelectorAll(".sec").forEach((s,i)=> s.style.animationDelay=`${120+i*90}ms`);
+  const mc=$("#msgc"); if(mc) countUp(mc, b.resolve.message_count, 500);
+  stage.querySelectorAll(".scope").forEach(s=>s.onclick=()=>{scope=s.dataset.s;render();});
+  const dr=$("#draftMsg"); if(dr && dr.dataset.txt) streamDraft(dr, dr.dataset.txt);
+}
+
+function streamDraft(el, text){
+  const html = md(text);
+  el.innerHTML="";
+  const cur=document.createElement("span"); cur.className="cursor"; el.appendChild(cur);
+  // reveal in small chunks for a "typing" feel, HTML-safe by growing a slice then rendering
+  let i=0; const step=Math.max(2, Math.round(text.length/90));
+  (function tick(){
+    i=Math.min(text.length, i+step);
+    el.innerHTML = md(text.slice(0,i)) + '<span class="cursor"></span>';
+    if(i<text.length) setTimeout(tick, 16);
+    else el.innerHTML = md(text);
+  })();
+}
+
+function cardHTML(b){
+  const r=b.resolve, ex=b.extract, br=b.brief;
+  const cross = r.cross_source;
+  const badge = cross
+    ? `<span class="badge ok"><span class="spark">✦</span> resolved across ${r.sources.join(" + ")}</span>`
+    : `<span class="badge warn">⚠ single source: ${r.sources.join(", ")||"none"}</span>`;
+  let kill="";
+  if(scope!=="all"){
+    kill = `<div class="killbar show"><div class="inner">
+      Scoped to <b>${scope} only</b> — ${scope==="gmail"
+        ? "you can't see they're chasing you on Slack. The memory just lost half the story."
+        : "you can't see what you promised them over email. No deadline, no proof."}
+    </div></div>`;
+  }
+  const owe = ex.promises.length ? sec("sec-owe","You owe "+firstName(r.canonical_name), ex.promises.length, ex.promises.map(p=>
+    row(md(p.text), p.has_deadline?`<span class="chip dl">⏰ ${esc(p.deadline)}</span>`:"", p.provider))) : "";
+  const wait = ex.open_asks.length ? sec("sec-wait","They're waiting", ex.open_asks.length, ex.open_asks.map(a=>
+    row(esc(a.text),"",a.provider))) : "";
+  const pref = ex.preferences.length ? sec("sec-pref","How they like to work", 0, ex.preferences.slice(0,2).map(p=>
+    row(esc(p.text),"",p.provider))) : sec("sec-pref","How they like to work",0,[`<div class="row"><span class="quiet">No stated preferences found.</span></div>`]);
+  const draft = br.draft_reply ? `<div class="draft">
+      <div class="lbl">✎ draft reply · honours the above</div>
+      <div class="msg" id="draftMsg" data-txt="${esc(br.draft_reply)}"></div>
+      <div class="actions">
+        <button class="btn primary" onclick="this.textContent='✓ Sent';this.disabled=true">Send</button>
+        <button class="btn ghost">Edit</button>
+      </div>
+    </div>` : "";
+  return `<div class="back" onclick="home()">← everyone who needs you</div>
+  <div class="card enter">
+    <div class="top">
+      <div class="name-row">
+        <span class="avatar">${initials(r.canonical_name)}</span>
+        <div><h3>${r.canonical_name}</h3>${badge}</div>
+      </div>
+      <div class="headline">${esc(br.headline)}</div>
+      <div class="scopes"><span class="hint">Try scoping →</span>
+        ${scopeBtn("all","All sources")}${scopeBtn("gmail","Gmail only")}${scopeBtn("slack","Slack only")}
+      </div>
+    </div>
+    ${kill}
+    <div class="body">${owe}${wait}${pref}</div>
+    ${draft}
+    <div style="padding:0 24px 18px"><div class="foot">
+      <span>grounded in <b id="msgc">${r.message_count}</b> message${r.message_count!==1?"s":""} · ${r.sources.join(" + ")||"—"} · HydraDB</span>
+      <span>model: ${esc(b.model)}</span>
+    </div></div>
+  </div>`;
+}
+const scopeBtn=(s,label)=>`<div class="scope ${scope===s?"on":""}" data-s="${s}">${label}</div>`;
+const sec=(cls,title,count,rows)=>`<div class="sec ${cls}"><h4>${title}${count?`<span class="cnt">${count}</span>`:""}</h4>${rows.join("")}</div>`;
+const row=(txt,chip="",src="")=>`<div class="row"><span class="dot"></span>
+  <span class="txt">${txt}${chip}${src?`<span class="chip src">${src}</span>`:""}</span></div>`;
+
+/* ─── guided walkthrough ─────────────────────────────────────────── */
+const HERO = "Priya Nair";
+const TOUR = [
+  { center:true, title:"Meet Rapport 👋",
+    text:"A memory that briefs you on people before you reply — resolved across Gmail and Slack. Take the 30-second tour?",
+    prep: async ()=>{ await home(); } },
+  { sel:".tcard", title:"Your day, triaged",
+    text:"Rapport opens on who's waiting on you, ranked by urgency. Priya's the most overdue — 42 days.",
+    prep: async ()=>{ await home(); await waitFor(".tcard"); } },
+  { sel:".badge", title:"One person, two sources",
+    text:"Rapport recognised Priya from your email AND your Slack, and merged them into one memory. A normal search can't do this.",
+    prep: async ()=>{ await ensurePerson(HERO); await waitFor(".badge"); } },
+  { sel:".sec-owe", title:"What you owe",
+    text:"The promise you made and haven't kept — with its deadline.",
+    prep: async ()=>{ await ensurePerson(HERO); await waitFor(".sec-owe"); } },
+  { sel:".sec-wait", title:"They're waiting",
+    text:"She's chased you twice — both times on Slack. You'd never see that from email alone.",
+    prep: async ()=>{ await ensurePerson(HERO); await waitFor(".sec-wait"); } },
+  { sel:".killbar", title:"Watch it break",
+    text:"Scope to Gmail only and Slack vanishes — the answer collapses. The briefing only exists in the join. (I'll switch it back.)",
+    prep: async ()=>{ await ensurePerson(HERO); scope="gmail"; render(); await waitFor(".killbar.show"); } },
+  { sel:".draft", title:"And it drafts the reply",
+    text:"A ready-to-send message that keeps the promise and honours her async preference. You edit and send.",
+    prep: async ()=>{ scope="all"; await ensurePerson(HERO); await waitFor(".draft"); } },
+  { center:true, title:"That's Rapport ✨",
+    text:"Explore freely — click anyone on the left or in the triage list. Replay this tour anytime from “Take the tour”.",
+    prep: async ()=>{ await home(); } },
+];
+let tstep=0;
+
+function waitFor(sel, timeout=4500){
+  return new Promise(res=>{ const t0=Date.now();
+    (function poll(){ if($(sel)||Date.now()-t0>timeout) return res($(sel)); requestAnimationFrame(poll); })(); });
+}
+async function ensurePerson(name){ if(current!==name){ select(name); await waitFor(".card .badge, .draft, .sec"); await new Promise(r=>setTimeout(r,150)); } }
+
+async function startTour(reset){
+  if(reset) localStorage.removeItem("rapport_tour_done");
+  tstep=0; $("#tourCatch").style.display="block"; await showStep();
+}
+async function tourGo(d){ tstep+=d; if(tstep<0)tstep=0; if(tstep>=TOUR.length) return endTour(); await showStep(); }
+async function showStep(){
+  const s=TOUR[tstep], tip=$("#tourTip"), spot=$("#tourSpot");
+  tip.style.display="none"; spot.style.display="none";
+  if(s.prep){ try{ await s.prep(); }catch(e){} }
+  $("#tourTitle").textContent=s.title; $("#tourText").textContent=s.text;
+  $("#tourDots").innerHTML=TOUR.map((_,i)=>`<span class="d ${i===tstep?"on":""}"></span>`).join("");
+  $("#tourBack").style.visibility = tstep===0?"hidden":"visible";
+  $("#tourNext").textContent = tstep===TOUR.length-1?"Done":"Next";
+  let target = s.center ? null : $(s.sel);
+  if(!target){ spot.style.display="none"; tip.style.display="block";
+    tip.style.left=(innerWidth/2-tip.offsetWidth/2)+"px"; tip.style.top=(innerHeight/2-tip.offsetHeight/2)+"px"; return; }
+  target.scrollIntoView({block:"center",behavior:"smooth"});
+  await new Promise(r=>setTimeout(r,340));
+  const rect=target.getBoundingClientRect(), pad=8;
+  spot.style.display="block";
+  spot.style.left=(rect.left-pad)+"px"; spot.style.top=(rect.top-pad)+"px";
+  spot.style.width=(rect.width+pad*2)+"px"; spot.style.height=(rect.height+pad*2)+"px";
+  tip.style.display="block";
+  let top=rect.bottom+14, left=Math.min(Math.max(12,rect.left),innerWidth-tip.offsetWidth-12);
+  if(top+tip.offsetHeight>innerHeight-12) top=Math.max(12,rect.top-tip.offsetHeight-14);
+  tip.style.left=left+"px"; tip.style.top=top+"px";
+}
+function endTour(){
+  localStorage.setItem("rapport_tour_done","1"); scope="all";
+  $("#tourCatch").style.display="none"; $("#tourSpot").style.display="none"; $("#tourTip").style.display="none";
+  if(current) render(); else home();
+}
+window.addEventListener("resize", ()=>{ if($("#tourTip").style.display==="block") showStep(); });
+
+loadPeople();
+</script>
+</body>
+</html>

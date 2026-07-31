@@ -1,0 +1,94 @@
+{
+  "description": "Rapport — relationship-memory briefing. A person's name comes in; the RocketRide Wave agent recalls their cross-source history from the native HydraDB node and, using a Pipeshift-served model, returns a briefing (who they are, what you owe them, their preferences) plus a ready draft reply.",
+  "version": 1,
+  "source": "in",
+  "components": [
+    {
+      "id": "in",
+      "provider": "webhook",
+      "name": "Person trigger",
+      "description": "Receives the name of the person you're about to talk to.",
+      "config": {}
+    },
+    {
+      "id": "hydra",
+      "provider": "db_hydradb",
+      "name": "HydraDB — people graph",
+      "description": "Cross-source memory. recall_memory() resolves one person across Gmail + Slack.",
+      "config": {
+        "hydradb.database": "default-tenant",
+        "hydradb.collection": "alex",
+        "hydradb.max_results": 30,
+        "hydradb.api_key": "${ROCKETRIDE_HYDRA_KEY}"
+      }
+    },
+    {
+      "id": "brain",
+      "provider": "llm_anthropic",
+      "name": "Claude (agent brain)",
+      "description": "Claude plans the agent's tool calls and synthesises the briefing. Key injected from ROCKETRIDE_ANTHROPIC_KEY at deploy time.",
+      "config": {
+        "anthropic.profile": "claude-sonnet-4-6",
+        "anthropic.apikey": "${ROCKETRIDE_ANTHROPIC_KEY}"
+      }
+    },
+    {
+      "id": "mem",
+      "provider": "memory_internal",
+      "name": "Working memory",
+      "description": "Run-scoped keyed memory required by the Wave agent.",
+      "config": {}
+    },
+    {
+      "id": "agent",
+      "provider": "agent_rocketride",
+      "name": "Rapport agent",
+      "description": "Recalls history via the HydraDB tool, extracts promises/preferences/open-asks, drafts a reply.",
+      "config": {
+        "agent_description": "Briefs the user on a person before they talk, using cross-source memory.",
+        "instructions": [
+          "INPUT is a person's name. STEP 1: call the HydraDB tool recall_memory with query '<name> — every email and Slack message between us, promises I made, what they are waiting on, and how they prefer to communicate' and max_results 30.",
+          "STEP 2: from the returned messages identify — the SOURCES the person appears in (gmail, slack); PROMISES the user (Alex) made to them that carry a deadline; OPEN ASKS where they are waiting on the user; PREFERENCES for how they like to communicate.",
+          "STEP 3: write a short draft reply that delivers the top promise and honours the preference.",
+          "OUTPUT strictly this JSON and nothing else: {\"person\":str,\"sources\":[str],\"cross_source\":bool,\"you_owe\":[{\"text\":str,\"deadline\":str|null}],\"waiting\":[str],\"preferences\":[str],\"draft_reply\":str}"
+        ],
+        "max_waves": 6
+      },
+      "input": [
+        {
+          "lane": "questions",
+          "from": "in"
+        }
+      ],
+      "control": [
+        {
+          "classType": "llm",
+          "from": "brain"
+        },
+        {
+          "classType": "tool",
+          "from": "hydra"
+        },
+        {
+          "classType": "memory",
+          "from": "mem"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "provider": "response",
+      "name": "Briefing",
+      "config": {
+        "laneName": "answers"
+      },
+      "input": [
+        {
+          "lane": "answers",
+          "from": "agent"
+        }
+      ]
+    }
+  ],
+  "project_id": "3f80af65-dada-4d3b-b965-19b5b658d29a"
+}

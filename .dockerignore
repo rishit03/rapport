@@ -1,0 +1,8 @@
+.env
+.rapport_db
+__pycache__/
+*.pyc
+.venv/
+.git/
+.rocketride/
+pipeshift/rapport_ft.jsonl
