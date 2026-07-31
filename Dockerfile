@@ -7,4 +7,5 @@ COPY . .
 ENV PORT=8000 RAPPORT_DB=default-tenant RAPPORT_SUB=alex RAPPORT_MODEL=rule
 EXPOSE 8000
 # HYDRA_DB_API_KEY (and ANTHROPIC_API_KEY if using Claude) are provided at runtime.
-CMD ["sh", "-c", "uvicorn serve:app --host 0.0.0.0 --port ${PORT}"]
+# serve.py reads $PORT itself, so no shell expansion is needed.
+CMD ["python", "serve.py"]

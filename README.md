@@ -1,5 +1,11 @@
 # Rapport
 
+### ▶︎ Try it live: **https://web-production-8a0ad.up.railway.app/**
+
+No setup — open the link, click **Priya**, and flip the source toggle to watch it break.
+
+---
+
 **Never walk into a conversation cold.**
 
 Rapport is a relationship-memory agent. The moment someone messages you — or
